@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to your Midea account",
+        "description": "Sign in with the account you use in the Midea Air / MSmartHome / NetHome Plus app to discover your air conditioners.",
+        "data": {
+          "cloud_name": "Midea app",
+          "username": "Email",
+          "password": "Password"
+        }
+      },
+      "select_device": {
+        "title": "Select your air conditioner",
+        "description": "Choose the air conditioner to add. It must be powered on and connected to the same network as Home Assistant.",
+        "data": {
+          "device_id": "Air conditioner"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Failed to sign in. Check your email and password.",
+      "no_devices_found": "No new air conditioners were found on this Midea account.",
+      "cannot_connect": "Could not find or authenticate with the air conditioner on your local network. Make sure it is powered on and connected to the same network as Home Assistant."
+    },
+    "abort": {
+      "already_configured": "This air conditioner is already configured."
+    }
+  }
+}

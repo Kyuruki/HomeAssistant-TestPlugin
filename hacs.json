@@ -1,0 +1,6 @@
+{
+  "name": "Midea AC",
+  "homeassistant": "2024.2",
+  "zip_release": false,
+  "content_in_root": false
+}
