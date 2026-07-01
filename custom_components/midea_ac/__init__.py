@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -26,7 +28,22 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.CLIMATE]
+PLATFORMS = [
+    Platform.CLIMATE,
+    Platform.SWITCH,
+    Platform.BINARY_SENSOR,
+    Platform.SENSOR,
+    Platform.SELECT,
+    Platform.NUMBER,
+    Platform.FAN,
+]
+
+# How long to wait for the device's first real status push (which includes
+# its capability response) before setting up entity platforms. The non-climate
+# platforms only create an entity for attributes the device actually reports,
+# so setting them up before any status has arrived would see nothing but
+# constructor defaults and skip creating most of them.
+FIRST_STATUS_TIMEOUT = 15
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -56,11 +73,40 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # indefinitely if the AC is temporarily offline) and then keeps polling /
     # pushing status updates for as long as the config entry is loaded.
     await hass.async_add_executor_job(device.open)
+    await _async_wait_for_first_status(hass, device, entry.title)
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = device
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def _async_wait_for_first_status(
+    hass: HomeAssistant,
+    device: Any,
+    title: str,
+) -> None:
+    """Wait briefly for the device's first status push after connecting.
+
+    Best-effort only: if the device is slow to respond, entity platform
+    setup proceeds anyway using whatever attributes are available so far.
+    """
+    first_update = asyncio.Event()
+
+    def _on_first_update(_status: dict[str, Any]) -> None:
+        hass.loop.call_soon_threadsafe(first_update.set)
+
+    device.register_update(_on_first_update)
+    try:
+        async with asyncio.timeout(FIRST_STATUS_TIMEOUT):
+            await first_update.wait()
+    except TimeoutError:
+        _LOGGER.debug(
+            "Timed out waiting for the first status update from %s",
+            title,
+        )
+    finally:
+        device.unregister_update(_on_first_update)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

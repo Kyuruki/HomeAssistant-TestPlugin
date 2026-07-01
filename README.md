@@ -1,8 +1,22 @@
 # HomeAssistant-TestPlugin — Midea AC
 
+[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Kyuruki&repository=HomeAssistant-TestPlugin&category=integration)
+
 A Home Assistant custom integration that lets you control a Midea (or Midea-OEM) air
-conditioner locally over your LAN, exposed as a `climate` entity: power, HVAC mode,
-target temperature, fan speed, and swing.
+conditioner locally over your LAN. Exposes:
+
+- a `climate` entity: power, HVAC mode, target temperature (min/max read from the AC's
+  own reported capabilities), fan speed, and swing
+- switches for extra features your unit supports (eco mode, sleep mode, boost mode,
+  comfort mode, screen display, self clean, and more)
+- sensors for indoor/outdoor temperature, indoor humidity, energy consumption,
+  realtime power, and error code
+- selects for horizontal/vertical airflow angle
+- a number entity for fine-grained fan speed
+- a fan entity for the fresh-air module, if your unit has one
+
+Only entities for features your specific unit actually reports are created — you won't
+see, say, a fresh-air fan entity if your AC doesn't have that module.
 
 It uses the [`midea-local`](https://github.com/midea-lan/midea-local) library for the
 device protocol. Your Midea cloud account is only used once, during setup, to discover
@@ -12,6 +26,8 @@ your devices and fetch the local encryption keys — after that, control is full
 ## Installation
 
 ### HACS (custom repository)
+
+Click the badge above to open HACS with this repository pre-filled, or add it manually:
 
 1. In HACS, add this repository as a custom repository (type: Integration).
 2. Install "Midea AC" and restart Home Assistant.

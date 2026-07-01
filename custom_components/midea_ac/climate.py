@@ -51,8 +51,6 @@ class MideaClimate(ClimateEntity):
     _attr_hvac_modes = HVAC_MODES
     _attr_fan_modes = list(FAN_SPEEDS)
     _attr_swing_modes = SWING_MODES
-    _attr_min_temp = DEFAULT_MIN_TEMP
-    _attr_max_temp = DEFAULT_MAX_TEMP
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
         | ClimateEntityFeature.FAN_MODE
@@ -84,6 +82,21 @@ class MideaClimate(ClimateEntity):
     def _handle_device_update(self, status: dict[str, Any]) -> None:  # noqa: ARG002
         """Handle a push update from the device (may run on a worker thread)."""
         self.schedule_update_ha_state()
+
+    @property
+    def min_temp(self) -> float:
+        """Return the minimum target temperature.
+
+        The device reports its own real (mode-dependent) minimum via its B5
+        capability response once connected; fall back to a generic default
+        until that first status arrives.
+        """
+        return float(self._device.get_attribute("min_temperature") or DEFAULT_MIN_TEMP)
+
+    @property
+    def max_temp(self) -> float:
+        """Return the maximum target temperature (see min_temp docstring)."""
+        return float(self._device.get_attribute("max_temperature") or DEFAULT_MAX_TEMP)
 
     @property
     def target_temperature_step(self) -> float:
