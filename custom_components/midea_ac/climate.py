@@ -84,6 +84,11 @@ class MideaClimate(ClimateEntity):
         self.schedule_update_ha_state()
 
     @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose the raw device attributes for diagnostics."""
+        return dict(self._device.attributes)
+
+    @property
     def min_temp(self) -> float:
         """Return the minimum target temperature.
 
